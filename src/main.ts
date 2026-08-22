@@ -5,7 +5,22 @@ import alienSignalsLogo from "/alien-signals.png";
 import { computed, signal } from "alien-signals/esm";
 import { $ } from "./createElement.ts";
 
-const $counter = signal(0);
+const counter$ = signal(0);
+
+const name$ = signal("you");
+
+const dialog = $("dialog", { closedby: "any" }, [
+  $("p", {}, ["Hey! Look at me! I'm a dialog!"]),
+  $("form", {
+    method: "dialog",
+    onSubmit: (e) => {
+      name$(new FormData(e.target as HTMLFormElement).get("name") as string);
+    },
+  }, [
+    $("input", { name: "name" }),
+    $("button", {}, ["Close"]),
+  ]),
+]);
 
 const template = $("div", {}, [
   $("a", { href: "https://vite.dev", target: "_blank" }, [
@@ -33,14 +48,19 @@ const template = $("div", {}, [
   ]),
   $("h1", {}, ["Vite + TypeScript + Alien Signals"]),
   $("div", { class: "card" }, [
+    $("p", {}, ["Hello, ", name$, "!"]),
+    $("button", { onClick: () => dialog.show() }, ["change name"]),
+    dialog,
+  ]),
+  $("div", { class: "card" }, [
     $("button", {
-      onClick: () => $counter($counter() + 1),
+      onClick: () => counter$(counter$() + 1),
     }, [
-      computed(() => `count is ${$counter()}`),
+      computed(() => `count is ${counter$()}`),
     ]),
   ]),
   $("div", {}, [
-    computed(() => `double count is ${$counter() * 2}!`),
+    computed(() => `double count is ${counter$() * 2}!`),
   ]),
   $("p", { class: "read-the-docs" }, [
     "Click on the logos to learn more",
